@@ -56,19 +56,25 @@
 
 <div class="questions">
   <% questions.forEach(function (q) { %>
-  <article class="panel question">
+  <a class="panel question" href="/questions/<%= q.id %>">
     <div class="tags">
       <span class="tag"><%= q.category %></span>
       <%- include("partials/status", { status: q.status }) %>
     </div>
-    <h3><a href="/questions/<%= q.id %>"><%= q.title %></a></h3>
+    <h3><%= q.title %></h3>
     <p class="excerpt"><%= q.content.slice(0, 130) %><%= q.content.length > 130 ? "…" : "" %></p>
     <div class="meta">
       <span><%= q.author %> · <time><%= date(q.createdAt) %></time></span>
       <span>回答 <strong><%= q._count.answers %></strong> 件</span>
     </div>
-  </article>
+  </a>
   <% }); %>
 </div>
+
+<% if (questions.length > 0) { %>
+<div class="ask-more">
+  <a class="button" href="/questions/new">質問する</a>
+</div>
+<% } %>
 
 <%- include("partials/footer") %>
