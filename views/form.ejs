@@ -1,0 +1,41 @@
+<%- include("partials/header") %>
+
+<a class="back" href="<%= editing ? '/questions/' + question.id : '/' %>">← 戻る</a>
+<h1><%= title %></h1>
+<p class="muted">すべての項目を入力してください。</p>
+<%- include("partials/errors") %>
+
+<!-- 投稿は POST /questions、編集は POST /questions/:id/edit に送る -->
+<form class="panel stack" action="<%= editing ? '/questions/' + question.id + '/edit' : '/questions' %>" method="POST">
+  <label>タイトル
+    <input name="title" value="<%= question.title || '' %>" maxlength="150" required placeholder="何について知りたいですか？" />
+  </label>
+
+  <% if (!editing) { %>
+  <label>投稿者名
+    <input name="author" value="<%= question.author || '' %>" maxlength="50" required />
+  </label>
+  <% } else { %>
+  <p class="muted">投稿者：<%= question.author %></p>
+  <% } %>
+
+  <label>カテゴリ
+    <select name="category" required>
+      <option value="">選んでください</option>
+      <% categories.forEach(function (c) { %>
+      <option value="<%= c %>" <%= question.category === c ? "selected" : "" %>><%= c %></option>
+      <% }); %>
+    </select>
+  </label>
+
+  <label>質問内容
+    <textarea name="content" rows="10" maxlength="10000" required placeholder="状況や、試したことを書くと回答が集まりやすくなります。"><%= question.content || '' %></textarea>
+  </label>
+
+  <div class="actions">
+    <button><%= editing ? "変更を保存" : "質問を投稿" %></button>
+    <a href="<%= editing ? '/questions/' + question.id : '/' %>">キャンセル</a>
+  </div>
+</form>
+
+<%- include("partials/footer") %>

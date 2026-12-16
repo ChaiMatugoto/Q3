@@ -1,0 +1,18 @@
+<%- include("partials/header") %>
+
+<section class="auth">
+  <h1>新規登録</h1>
+  <%- include("partials/errors") %>
+  <form class="panel stack" action="/register" method="POST">
+    <label>ユーザー名（30文字まで）
+      <input name="name" value="<%= name %>" maxlength="30" required autocomplete="username" />
+    </label>
+    <label>パスワード（6文字以上）
+      <input name="password" type="password" minlength="6" maxlength="72" required autocomplete="new-password" />
+    </label>
+    <button>登録する</button>
+  </form>
+  <p class="muted">すでにアカウントがある人は <a href="/login">ログイン</a></p>
+</section>
+
+<%- include("partials/footer") %>

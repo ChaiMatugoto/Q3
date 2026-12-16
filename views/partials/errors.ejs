@@ -1,0 +1,10 @@
+<% if (errors.length > 0) { %>
+<div class="errors" role="alert">
+  <p>入力を確認してください</p>
+  <ul>
+    <% errors.forEach(function (error) { %>
+    <li><%= error %></li>
+    <% }); %>
+  </ul>
+</div>
+<% } %>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title %> | まなびQ&A</title>
+    <link rel="stylesheet" href="/stylesheets/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">まなび<span>Q&A</span></a>
+      <nav aria-label="メイン">
+        <a href="/">質問一覧</a>
+        <% if (locals.currentUser) { %>
+          <a href="/notifications">通知<% if (locals.unreadCount > 0) { %><span class="badge"><%= unreadCount %></span><% } %></a>
+          <span class="user"><%= currentUser.name %> さん</span>
+          <form class="inline" action="/logout" method="POST">
+            <button class="link-button">ログアウト</button>
+          </form>
+          <a class="button" href="/questions/new">＋ 質問する</a>
+        <% } else { %>
+          <a href="/login">ログイン</a>
+          <a class="button" href="/register">新規登録</a>
+        <% } %>
+      </nav>
+    </header>
+    <main>

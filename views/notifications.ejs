@@ -1,0 +1,30 @@
+<%- include("partials/header") %>
+
+<div class="section-title">
+  <h1>通知</h1>
+  <% if (unreadCount > 0) { %>
+  <form action="/notifications/read-all" method="POST">
+    <button class="secondary-small">すべて既読にする</button>
+  </form>
+  <% } %>
+</div>
+<p class="muted">あなたの質問に新しい回答がつくと、ここに届きます。未読 <%= unreadCount %> 件</p>
+
+<% if (notifications.length === 0) { %>
+<p class="panel empty muted">まだ通知はありません。</p>
+<% } %>
+
+<% notifications.forEach(function (n) { %>
+<article class="panel notice <%= n.isRead ? 'read' : 'unread' %>">
+  <div>
+    <span class="status <%= n.isRead ? 'status-done' : 'status-open' %>"><%= n.isRead ? "既読" : "未読" %></span>
+    <p><a href="/notifications/<%= n.id %>"><%= n.message %></a></p>
+    <p class="muted"><%= date(n.createdAt) %></p>
+  </div>
+  <form action="/notifications/<%= n.id %>/toggle" method="POST">
+    <button class="secondary-small"><%= n.isRead ? "未読に戻す" : "既読にする" %></button>
+  </form>
+</article>
+<% }); %>
+
+<%- include("partials/footer") %>

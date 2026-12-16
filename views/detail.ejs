@@ -1,0 +1,106 @@
+<%- include("partials/header") %>
+
+<a class="back" href="/">← 質問一覧</a>
+
+<!-- 質問 -->
+<article class="panel">
+  <div class="tags">
+    <span class="tag"><%= question.category %></span>
+    <%- include("partials/status", { status: question.status }) %>
+  </div>
+  <h1><%= question.title %></h1>
+  <p class="muted"><%= question.author %> · <%= date(question.createdAt) %></p>
+  <div class="body-text"><%= question.content %></div>
+
+  <!-- 編集・削除・解決状態の変更は、質問した本人にだけ表示する -->
+  <% if (isOwner) { %>
+  <div class="actions divider">
+    <a class="button secondary" href="/questions/<%= question.id %>/edit">編集する</a>
+
+    <form action="/questions/<%= question.id %>/status" method="POST">
+      <% if (question.status === "未解決") { %>
+      <input type="hidden" name="status" value="解決済み" />
+      <button class="secondary">解決済みにする</button>
+      <% } else { %>
+      <input type="hidden" name="status" value="未解決" />
+      <button class="secondary">未解決に戻す</button>
+      <% } %>
+    </form>
+
+    <!-- 削除前に確認メッセージを出す。「キャンセル」なら送信しない -->
+    <form action="/questions/<%= question.id %>/delete" method="POST"
+      onsubmit="return confirm('この質問と、紐づくすべての回答を削除しますか？');">
+      <button class="danger">質問を削除</button>
+    </form>
+  </div>
+  <% } %>
+</article>
+
+<!-- 回答一覧（この質問の回答だけ） -->
+<section id="answers">
+  <h2>回答 <span class="muted"><%= answers.length %> 件</span></h2>
+
+  <% if (answers.length === 0) { %>
+  <p class="panel muted">まだ回答がありません。知っていることを共有しよう。</p>
+  <% } %>
+
+  <% answers.forEach(function (a) { %>
+  <% const isBest = a.id === question.bestAnswerId; %>
+  <% const liked = likedIds.includes(a.id); %>
+  <article class="panel answer <%= isBest ? 'best' : '' %>" id="answer-<%= a.id %>">
+    <% if (isBest) { %><span class="best-label">★ ベストアンサー</span><% } %>
+    <p class="muted"><strong><%= a.author %></strong> · <%= date(a.createdAt) %></p>
+    <div class="body-text"><%= a.content %></div>
+
+    <div class="answer-actions">
+      <!-- いいね -->
+      <% if (locals.currentUser) { %>
+      <form action="/answers/<%= a.id %>/like" method="POST">
+        <button class="like <%= liked ? 'liked' : '' %>"><%= liked ? "♥ いいね済み" : "♡ いいね" %> <%= a._count.likes %></button>
+      </form>
+      <% } else { %>
+      <span class="muted">♡ <%= a._count.likes %></span>
+      <% } %>
+
+      <div class="actions">
+        <!-- ベストアンサーを選べるのは質問した本人だけ -->
+        <% if (isOwner) { %>
+        <form action="/questions/<%= question.id %>/best" method="POST">
+          <input type="hidden" name="answerId" value="<%= a.id %>" />
+          <button class="secondary-small"><%= isBest ? "ベストアンサーを外す" : "ベストアンサーに選ぶ" %></button>
+        </form>
+        <% } %>
+
+        <!-- 回答を削除できるのは回答した本人だけ -->
+        <% if (locals.currentUser && a.userId === currentUser.id) { %>
+        <form action="/answers/<%= a.id %>/delete" method="POST" onsubmit="return confirm('この回答を削除しますか？');">
+          <button class="danger">回答を削除</button>
+        </form>
+        <% } %>
+      </div>
+    </div>
+  </article>
+  <% }); %>
+</section>
+
+<!-- 回答フォーム -->
+<section>
+  <h2>回答を書く</h2>
+  <% if (locals.currentUser) { %>
+  <%- include("partials/errors") %>
+  <form class="panel stack" action="/answers" method="POST">
+    <input type="hidden" name="questionId" value="<%= question.id %>" />
+    <label>回答者名
+      <input name="author" maxlength="50" value="<%= answer.author || '' %>" required />
+    </label>
+    <label>回答内容
+      <textarea name="content" rows="6" maxlength="10000" required><%= answer.content || '' %></textarea>
+    </label>
+    <button>回答を投稿</button>
+  </form>
+  <% } else { %>
+  <p class="panel">回答するには <a href="/login">ログイン</a> してください。アカウントがない人は <a href="/register">新規登録</a></p>
+  <% } %>
+</section>
+
+<%- include("partials/footer") %>
