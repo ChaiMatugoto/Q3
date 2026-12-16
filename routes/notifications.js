@@ -1,12 +1,9 @@
-// routes/notifications.js
-// 通知の一覧と、既読・未読の管理（発展課題F）
 var express = require("express");
 var router = express.Router();
 const prisma = require("../lib/prisma");
 const { parseId } = require("../lib/validation");
 const { requireLogin, notFound } = require("../lib/auth");
 
-// 自分あての通知だけを取得する
 async function findMyNotification(req) {
   const id = parseId(req.params.id);
   if (!id) return null;
@@ -15,7 +12,6 @@ async function findMyNotification(req) {
   return notification;
 }
 
-/* GET 通知一覧 */
 router.get("/", requireLogin, async function (req, res, next) {
   try {
     const notifications = await prisma.notification.findMany({
@@ -28,7 +24,6 @@ router.get("/", requireLogin, async function (req, res, next) {
   }
 });
 
-/* GET 通知を開く：既読にしてから質問ページへ移動 */
 router.get("/:id", requireLogin, async function (req, res, next) {
   try {
     const notification = await findMyNotification(req);
@@ -41,7 +36,6 @@ router.get("/:id", requireLogin, async function (req, res, next) {
   }
 });
 
-/* POST 既読 ⇔ 未読 を切り替える */
 router.post("/:id/toggle", requireLogin, async function (req, res, next) {
   try {
     const notification = await findMyNotification(req);
@@ -57,7 +51,6 @@ router.post("/:id/toggle", requireLogin, async function (req, res, next) {
   }
 });
 
-/* POST すべて既読にする */
 router.post("/read-all", requireLogin, async function (req, res, next) {
   try {
     await prisma.notification.updateMany({

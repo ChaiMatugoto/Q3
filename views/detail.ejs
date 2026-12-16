@@ -2,7 +2,6 @@
 
 <a class="back" href="/">← 質問一覧</a>
 
-<!-- 質問 -->
 <article class="panel">
   <div class="tags">
     <span class="tag"><%= question.category %></span>
@@ -12,7 +11,6 @@
   <p class="muted"><%= question.author %> · <%= date(question.createdAt) %></p>
   <div class="body-text"><%= question.content %></div>
 
-  <!-- 編集・削除・解決状態の変更は、質問した本人にだけ表示する -->
   <% if (isOwner) { %>
   <div class="actions divider">
     <a class="button secondary" href="/questions/<%= question.id %>/edit">編集する</a>
@@ -27,7 +25,6 @@
       <% } %>
     </form>
 
-    <!-- 削除前に確認メッセージを出す。「キャンセル」なら送信しない -->
     <form action="/questions/<%= question.id %>/delete" method="POST"
       onsubmit="return confirm('この質問と、紐づくすべての回答を削除しますか？');">
       <button class="danger">質問を削除</button>
@@ -36,7 +33,6 @@
   <% } %>
 </article>
 
-<!-- 回答一覧（この質問の回答だけ） -->
 <section id="answers">
   <h2>回答 <span class="muted"><%= answers.length %> 件</span></h2>
 
@@ -53,7 +49,6 @@
     <div class="body-text"><%= a.content %></div>
 
     <div class="answer-actions">
-      <!-- いいね -->
       <% if (locals.currentUser) { %>
       <form action="/answers/<%= a.id %>/like" method="POST">
         <button class="like <%= liked ? 'liked' : '' %>"><%= liked ? "♥ いいね済み" : "♡ いいね" %> <%= a._count.likes %></button>
@@ -63,7 +58,6 @@
       <% } %>
 
       <div class="actions">
-        <!-- ベストアンサーを選べるのは質問した本人だけ -->
         <% if (isOwner) { %>
         <form action="/questions/<%= question.id %>/best" method="POST">
           <input type="hidden" name="answerId" value="<%= a.id %>" />
@@ -71,7 +65,6 @@
         </form>
         <% } %>
 
-        <!-- 回答を削除できるのは回答した本人だけ -->
         <% if (locals.currentUser && a.userId === currentUser.id) { %>
         <form action="/answers/<%= a.id %>/delete" method="POST" onsubmit="return confirm('この回答を削除しますか？');">
           <button class="danger">回答を削除</button>
@@ -83,7 +76,6 @@
   <% }); %>
 </section>
 
-<!-- 回答フォーム -->
 <section>
   <h2>回答を書く</h2>
   <% if (locals.currentUser) { %>

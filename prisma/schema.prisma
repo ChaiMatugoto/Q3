@@ -1,6 +1,3 @@
-// まなびQ&A のデータベース設計図
-// 授業#22 と同じく、Vercel の Neon データベースを使う設定にしています。
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -11,11 +8,10 @@ datasource db {
   directUrl = env("POSTGRES_URL_NON_POOLING")
 }
 
-// ユーザー（発展課題A：ログイン）
 model User {
   id           Int      @id @default(autoincrement())
-  name         String   @unique @db.VarChar(30) // ログインに使う名前（重複不可）
-  passwordHash String // パスワードはハッシュ化して保存する
+  name         String   @unique @db.VarChar(30)
+  passwordHash String
   createdAt    DateTime @default(now())
 
   questions     Question[]
@@ -24,43 +20,36 @@ model User {
   notifications Notification[]
 }
 
-// 質問
 model Question {
   id        Int      @id @default(autoincrement())
   title     String   @db.VarChar(150)
   content   String
-  author    String   @db.VarChar(50) // 投稿者名（画面に表示する名前）
-  category  String   @db.VarChar(20) // 授業 / 課外活動 / その他
-  status    String   @default("未解決") @db.VarChar(10) // 発展課題G：未解決 / 解決済み
+  author    String   @db.VarChar(50)
+  category  String   @db.VarChar(20)
+  status    String   @default("未解決") @db.VarChar(10)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // 誰の質問か（発展課題B：権限管理）
   userId Int
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  // 質問と回答の関連付け（1つの質問に複数の回答）
   answers Answer[] @relation("QuestionAnswers")
 
-  // 発展課題C：ベストアンサー（回答が消されたら未選択に戻す）
   bestAnswerId Int?    @unique
   bestAnswer   Answer? @relation("BestAnswer", fields: [bestAnswerId], references: [id], onDelete: SetNull)
 
   notifications Notification[]
 }
 
-// 回答
 model Answer {
   id        Int      @id @default(autoincrement())
-  author    String   @db.VarChar(50) // 回答者名
+  author    String   @db.VarChar(50)
   content   String
   createdAt DateTime @default(now())
 
-  // どの質問への回答か。質問が削除されると回答も削除される（onDelete: Cascade）
   questionId Int
   question   Question @relation("QuestionAnswers", fields: [questionId], references: [id], onDelete: Cascade)
 
-  // 誰の回答か
   userId Int
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -71,7 +60,6 @@ model Answer {
   @@index([questionId])
 }
 
-// 発展課題D：いいね
 model Like {
   id        Int      @id @default(autoincrement())
   createdAt DateTime @default(now())
@@ -81,18 +69,15 @@ model Like {
   answerId Int
   answer   Answer @relation(fields: [answerId], references: [id], onDelete: Cascade)
 
-  // 同じユーザーが同じ回答に2回いいねできないようにする
   @@unique([userId, answerId])
 }
 
-// 発展課題F：通知
 model Notification {
   id        Int      @id @default(autoincrement())
   message   String
-  isRead    Boolean  @default(false) // 既読 / 未読
+  isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
 
-  // 通知を受け取るユーザー（質問した人）
   userId Int
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -104,8 +89,6 @@ model Notification {
   @@index([userId])
 }
 
-// ログイン状態（セッション）を保存するテーブル。
-// Vercel ではサーバーのメモリが毎回消えるので、セッションをDBに保存する（connect-pg-simple が使う）。
 model Session {
   sid    String   @id @db.VarChar
   sess   Json
